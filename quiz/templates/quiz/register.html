@@ -1,0 +1,70 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Create Account — QuizForge{% endblock %}
+{% block extra_css %}
+<style>
+.auth-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse at 80% 50%, rgba(108,99,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, rgba(67,232,158,0.05) 0%, transparent 50%);
+  padding: 24px;
+}
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 48px 40px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  animation: fadeUp 0.5s ease both;
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+.brand-icon {
+  width: 46px; height: 46px; border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  box-shadow: 0 0 28px rgba(108,99,255,0.4);
+}
+.brand-name { font-family: var(--display); font-size: 24px; font-weight: 800; }
+.brand-name span { color: var(--accent); }
+h2 { font-family: var(--display); font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+.sub { color: var(--text2); font-size: 14px; margin-bottom: 30px; }
+.field { margin-bottom: 16px; }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.submit-btn { width: 100%; margin-top: 10px; padding: 13px; font-size: 15px; font-family: var(--display); border-radius: 10px; }
+.auth-foot { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text2); }
+.auth-foot a { color: var(--accent); font-weight: 600; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <span class="brand-name">Quiz<span>Forge</span></span>
+    </div>
+    <h2>Create account</h2>
+    <p class="sub">Start testing your knowledge today</p>
+    {% if messages %}{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" class="input-field" placeholder="choose_a_username" autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password1" class="input-field" placeholder="••••••••">
+        <p class="hint">At least 6 characters</p>
+      </div>
+      <div class="field">
+        <label>Confirm password</label>
+        <input type="password" name="password2" class="input-field" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary submit-btn">Create account →</button>
+    </form>
+    <div class="auth-foot" style="margin-top:20px">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+  </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,101 @@
+{% extends 'quiz/base.html' %}
+{% block title %}My Results — QuizForge{% endblock %}
+{% block nav_profile %}active{% endblock %}
+{% block extra_css %}
+<style>
+.profile-page { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+.profile-header {
+  display: flex; align-items: center; gap: 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; margin-bottom: 28px;
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 20px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 32px; font-weight: 800; color: #fff;
+}
+.profile-name { font-family: var(--display); font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+.profile-since { font-size: 13px; color: var(--text3); }
+
+.stats-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; text-align: center;
+}
+.stat-card-val { font-family: var(--display); font-size: 30px; font-weight: 800; color: var(--accent); }
+.stat-card-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+.section-title { font-family: var(--display); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+
+.history-item {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 20px; margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.history-item:hover { border-color: var(--accent); }
+.history-grade {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 18px; font-weight: 900;
+  background: var(--surface3);
+}
+.history-info { flex: 1; min-width: 0; }
+.history-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.history-score { font-family: var(--display); font-size: 20px; font-weight: 800; text-align: right; flex-shrink: 0; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="profile-page">
+  <div class="profile-header fade-up">
+    <div class="profile-avatar">{{ request.user.username|first|upper }}</div>
+    <div>
+      <div class="profile-name">{{ request.user.username }}</div>
+      <div class="profile-since">Member since {{ request.user.date_joined|date:"M Y" }}</div>
+    </div>
+  </div>
+
+  <div class="stats-cards fade-up" style="animation-delay:0.1s">
+    <div class="stat-card">
+      <div class="stat-card-val">{{ total }}</div>
+      <div class="stat-card-label">Total Attempts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val">{{ avg_pct }}%</div>
+      <div class="stat-card-label">Avg Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-val">{{ attempts|length }}</div>
+      <div class="stat-card-label">Recent</div>
+    </div>
+  </div>
+
+  <div class="fade-up" style="animation-delay:0.2s">
+    <div class="section-title">Quiz History</div>
+    {% if attempts %}
+    {% for attempt in attempts %}
+    <a href="{% url 'quiz_detail' attempt.quiz.id %}">
+      <div class="history-item">
+        <div class="history-grade" style="color:{{ attempt.grade.1 }}">{{ attempt.grade.0 }}</div>
+        <div class="history-info">
+          <div class="history-title">{{ attempt.quiz.title }}</div>
+          <div class="history-meta">{{ attempt.completed_at|date:"M d, Y" }} • {{ attempt.time_taken }}s • {{ attempt.score }}/{{ attempt.total_questions }} correct</div>
+        </div>
+        <div class="history-score" style="color:{{ attempt.grade.1 }}">{{ attempt.percentage }}%</div>
+      </div>
+    </a>
+    {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:60px;color:var(--text2)">
+      <div style="font-size:48px;margin-bottom:12px">🎯</div>
+      <div style="font-family:var(--display);font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px">No attempts yet</div>
+      <a href="{% url 'home' %}"><button class="btn btn-primary" style="margin-top:12px">Browse Quizzes →</button></a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+

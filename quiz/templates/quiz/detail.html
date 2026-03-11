@@ -1,0 +1,118 @@
+{% extends 'quiz/base.html' %}
+{% block title %}{{ quiz.title }} — QuizForge{% endblock %}
+{% block extra_css %}
+<style>
+.detail-wrap { max-width: 780px; margin: 0 auto; padding: 48px 24px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text2); font-size: 14px; margin-bottom: 32px; transition: color 0.2s; }
+.back-link:hover { color: var(--text); }
+
+.detail-header {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 36px; margin-bottom: 24px;
+  position: relative; overflow: hidden;
+}
+.detail-header::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,99,255,0.08) 0%, transparent 70%);
+}
+.detail-icon { font-size: 52px; margin-bottom: 16px; display: block; }
+.detail-title { font-family: var(--display); font-size: 32px; font-weight: 800; margin-bottom: 10px; }
+.detail-desc { color: var(--text2); font-size: 15px; margin-bottom: 20px; }
+.detail-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+.detail-tag {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 8px;
+  background: var(--surface3); font-size: 13px; color: var(--text2);
+}
+.start-btn { padding: 14px 36px; font-size: 16px; font-family: var(--display); border-radius: 12px; }
+
+.section-title { font-family: var(--display); font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+
+.attempts-list { display: flex; flex-direction: column; gap: 10px; }
+.attempt-row {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 20px;
+}
+.attempt-grade {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 20px; font-weight: 800;
+  background: var(--surface3);
+}
+.attempt-info { flex: 1; }
+.attempt-score { font-weight: 600; font-size: 15px; }
+.attempt-date { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.attempt-pct { font-family: var(--display); font-size: 22px; font-weight: 800; }
+
+.no-attempts {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 30px; text-align: center; color: var(--text2);
+}
+</style>
+{% endblock %}
+{% block body %}
+<div class="detail-wrap">
+  <a href="{% url 'home' %}" class="back-link">← Back to quizzes</a>
+
+  <div class="detail-header fade-up">
+    <span class="detail-icon">{{ quiz.category.icon|default:'🧠' }}</span>
+    <div class="detail-title">{{ quiz.title }}</div>
+    {% if quiz.description %}<div class="detail-desc">{{ quiz.description }}</div>{% endif %}
+    <div class="detail-tags">
+      <div class="detail-tag"><span class="badge badge-{{ quiz.difficulty }}">{{ quiz.get_difficulty_display }}</span></div>
+      <div class="detail-tag">📝 {{ quiz.question_count }} Questions</div>
+      {% if quiz.time_limit %}
+      <div class="detail-tag">⏱ {{ quiz.time_limit }} seconds</div>
+      {% else %}
+      <div class="detail-tag">⏱ No time limit</div>
+      {% endif %}
+      {% if quiz.category %}<div class="detail-tag">📂 {{ quiz.category.name }}</div>{% endif %}
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="{% url 'quiz_start' quiz.id %}">
+        <button class="btn btn-primary start-btn">⚡ Start Quiz</button>
+      </a>
+      <a href="{% url 'leaderboard' quiz.id %}">
+        <button class="btn btn-outline">🏆 Leaderboard</button>
+      </a>
+    </div>
+  </div>
+
+  {% if past_attempts %}
+  <div class="fade-up" style="animation-delay:0.1s">
+    <div class="section-title">Your Past Attempts</div>
+    {% if best %}
+    <div style="background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">🥇</span>
+      <div>
+        <div style="font-weight:600;font-size:15px">Best Score: {{ best.score }}/{{ best.total_questions }}</div>
+        <div style="font-size:12px;color:var(--text3)">{{ best.percentage }}%</div>
+      </div>
+    </div>
+    {% endif %}
+    <div class="attempts-list">
+      {% for attempt in past_attempts %}
+      <div class="attempt-row">
+        <div class="attempt-grade" style="color:{{ attempt.grade.1 }}">{{ attempt.grade.0 }}</div>
+        <div class="attempt-info">
+          <div class="attempt-score">{{ attempt.score }} / {{ attempt.total_questions }} correct</div>
+          <div class="attempt-date">{{ attempt.completed_at|date:"M d, Y  H:i" }} • {{ attempt.time_taken }}s</div>
+        </div>
+        <div class="attempt-pct" style="color:{{ attempt.grade.1 }}">{{ attempt.percentage }}%</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="no-attempts fade-up" style="animation-delay:0.1s">
+    <div style="font-size:36px;margin-bottom:8px">🎯</div>
+    <div style="font-weight:600;margin-bottom:4px">No attempts yet</div>
+    <div style="font-size:13px">Be the first to complete this quiz!</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+

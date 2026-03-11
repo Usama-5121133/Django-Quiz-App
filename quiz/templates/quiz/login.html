@@ -1,0 +1,67 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Sign In — QuizForge{% endblock %}
+{% block extra_css %}
+<style>
+.auth-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(255,101,132,0.05) 0%, transparent 50%);
+  padding: 24px;
+}
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 48px 40px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  animation: fadeUp 0.5s ease both;
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+.brand-icon {
+  width: 46px; height: 46px; border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  box-shadow: 0 0 28px rgba(108,99,255,0.4);
+}
+.brand-name { font-family: var(--display); font-size: 24px; font-weight: 800; }
+.brand-name span { color: var(--accent); }
+h2 { font-family: var(--display); font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+.sub { color: var(--text2); font-size: 14px; margin-bottom: 30px; }
+.field { margin-bottom: 16px; }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.submit-btn { width: 100%; margin-top: 10px; padding: 13px; font-size: 15px; font-family: var(--display); border-radius: 10px; }
+.auth-foot { text-align: center; margin-top: 24px; font-size: 13px; color: var(--text2); }
+.auth-foot a { color: var(--accent); font-weight: 600; }
+.divider { height: 1px; background: var(--border); margin: 24px 0; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <span class="brand-name">Quiz<span>Forge</span></span>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to continue your quizzes</p>
+    {% if messages %}{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+    {% if form.errors %}<div class="flash error">Invalid username or password.</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" class="input-field" placeholder="your_username" autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" class="input-field" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary submit-btn">Sign in →</button>
+    </form>
+    <div class="divider"></div>
+    <div class="auth-foot">No account? <a href="{% url 'register' %}">Create one free</a></div>
+  </div>
+</div>
+{% endblock %}
+
+

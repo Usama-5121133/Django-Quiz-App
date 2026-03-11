@@ -1,0 +1,133 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Results — {{ quiz.title }}{% endblock %}
+{% block extra_css %}
+<style>
+.results-page { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+
+.score-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 48px; text-align: center; margin-bottom: 32px;
+  position: relative; overflow: hidden;
+}
+.score-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+}
+.score-badge {
+  width: 100px; height: 100px; border-radius: 24px; margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 52px; font-weight: 900;
+  background: var(--surface3);
+}
+.score-title { font-family: var(--display); font-size: 36px; font-weight: 800; margin-bottom: 6px; }
+.score-sub { color: var(--text2); font-size: 15px; margin-bottom: 28px; }
+.score-stats { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+.score-stat { text-align: center; }
+.score-stat-val { font-family: var(--display); font-size: 28px; font-weight: 800; }
+.score-stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+.actions { display: flex; gap: 12px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; }
+
+.section-title { font-family: var(--display); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+
+.result-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 24px; margin-bottom: 12px;
+  border-left: 4px solid transparent;
+}
+.result-item.correct { border-left-color: var(--easy); }
+.result-item.wrong { border-left-color: var(--hard); }
+.result-item.skipped { border-left-color: var(--text3); }
+
+.result-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.result-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.result-q { font-weight: 600; font-size: 15px; line-height: 1.4; }
+
+.result-answers { display: flex; flex-direction: column; gap: 8px; }
+.result-answer {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 8px; font-size: 14px;
+  background: var(--surface2);
+}
+.result-answer.correct-ans { background: rgba(67,232,158,0.1); color: var(--easy); }
+.result-answer.wrong-ans { background: rgba(255,101,132,0.1); color: var(--hard); }
+.result-answer.your-ans { font-weight: 600; }
+.result-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--text3); }
+.result-dot.green { background: var(--easy); }
+.result-dot.red { background: var(--hard); }
+
+.explanation {
+  margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+  background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2);
+  font-size: 13px; color: var(--text2);
+}
+.explanation::before { content: '💡 '; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="results-page">
+  {% with grade=attempt.grade %}
+  <div class="score-card fade-up">
+    <div class="score-badge" style="color:{{ grade.1 }}">{{ grade.0 }}</div>
+    <div class="score-title">
+      {% if attempt.percentage >= 90 %}Outstanding!
+      {% elif attempt.percentage >= 75 %}Great Work!
+      {% elif attempt.percentage >= 60 %}Good Job!
+      {% elif attempt.percentage >= 45 %}Keep Practicing!
+      {% else %}Better Luck Next Time!{% endif %}
+    </div>
+    <div class="score-sub">{{ quiz.title }}</div>
+    <div class="score-stats">
+      <div class="score-stat">
+        <div class="score-stat-val" style="color:{{ grade.1 }}">{{ attempt.percentage }}%</div>
+        <div class="score-stat-label">Score</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-stat-val">{{ attempt.score }}/{{ attempt.total_questions }}</div>
+        <div class="score-stat-label">Correct</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-stat-val">{{ attempt.time_taken }}s</div>
+        <div class="score-stat-label">Time</div>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+
+  <div class="actions fade-up" style="animation-delay:0.1s">
+    <a href="{% url 'quiz_start' quiz.id %}"><button class="btn btn-primary">🔄 Retry Quiz</button></a>
+    <a href="{% url 'leaderboard' quiz.id %}"><button class="btn btn-outline">🏆 Leaderboard</button></a>
+    <a href="{% url 'home' %}"><button class="btn btn-outline">← Home</button></a>
+  </div>
+
+  <div class="fade-up" style="animation-delay:0.2s">
+    <div class="section-title">Review Answers</div>
+    {% for result in results %}
+    <div class="result-item {% if result.is_correct %}correct{% elif result.selected %}wrong{% else %}skipped{% endif %}">
+      <div class="result-header">
+        <span class="result-icon">{% if result.is_correct %}✅{% elif result.selected %}❌{% else %}⬜{% endif %}</span>
+        <div class="result-q">Q{{ forloop.counter }}. {{ result.question.text }}</div>
+      </div>
+      <div class="result-answers">
+        {% for answer in result.question.answers.all %}
+        <div class="result-answer
+          {% if answer.is_correct %}correct-ans{% endif %}
+          {% if result.selected and result.selected.id == answer.id and not answer.is_correct %}wrong-ans{% endif %}
+          {% if result.selected and result.selected.id == answer.id %}your-ans{% endif %}">
+          <div class="result-dot {% if answer.is_correct %}green{% elif result.selected and result.selected.id == answer.id %}red{% endif %}"></div>
+          {{ answer.text }}
+          {% if answer.is_correct %}<span style="margin-left:auto;font-size:12px;font-weight:700">✓ Correct</span>{% endif %}
+          {% if result.selected and result.selected.id == answer.id and not answer.is_correct %}<span style="margin-left:auto;font-size:12px;font-weight:700">Your answer</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if result.question.explanation %}
+      <div class="explanation">{{ result.question.explanation }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+

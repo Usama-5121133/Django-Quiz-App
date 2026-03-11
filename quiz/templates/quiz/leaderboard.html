@@ -1,0 +1,115 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Leaderboard — {{ quiz.title }}{% endblock %}
+{% block extra_css %}
+<style>
+.lb-page { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text2); font-size: 14px; margin-bottom: 32px; }
+.back-link:hover { color: var(--text); }
+.lb-header { text-align: center; margin-bottom: 40px; }
+.lb-icon { font-size: 52px; margin-bottom: 12px; }
+.lb-title { font-family: var(--display); font-size: 30px; font-weight: 800; margin-bottom: 4px; }
+.lb-sub { color: var(--text2); font-size: 14px; }
+
+.top3 { display: flex; justify-content: center; align-items: flex-end; gap: 16px; margin-bottom: 32px; }
+.podium {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 16px;
+}
+.podium.first { order: 2; border-color: var(--gold); box-shadow: 0 0 30px rgba(255,209,102,0.15); }
+.podium.second { order: 1; }
+.podium.third { order: 3; }
+.podium-rank { font-size: 28px; }
+.podium-name { font-family: var(--display); font-size: 15px; font-weight: 700; text-align: center; max-width: 80px; word-break: break-all; }
+.podium-score { font-size: 13px; color: var(--text2); }
+.podium-pct { font-family: var(--display); font-size: 20px; font-weight: 800; }
+.podium.first .podium-pct { color: var(--gold); }
+.podium.second .podium-pct { color: var(--text2); }
+.podium.third .podium-pct { color: #cd7f32; }
+
+.lb-table { width: 100%; border-collapse: collapse; }
+.lb-table th {
+  text-align: left; padding: 10px 16px; font-size: 11px; font-weight: 700;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border);
+}
+.lb-row {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 6px;
+}
+.lb-row td { padding: 14px 16px; }
+.lb-row.me { border-color: var(--accent); background: rgba(108,99,255,0.06); }
+.lb-rank { font-family: var(--display); font-size: 16px; font-weight: 800; color: var(--text2); width: 44px; }
+.lb-rank.gold { color: var(--gold); }
+.lb-rank.silver { color: #c0c0c0; }
+.lb-rank.bronze { color: #cd7f32; }
+.lb-username { font-weight: 600; }
+.lb-pct { font-family: var(--display); font-size: 18px; font-weight: 800; color: var(--accent); text-align: right; }
+.lb-attempts { color: var(--text3); font-size: 13px; text-align: right; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="lb-page">
+  <a href="{% url 'quiz_detail' quiz.id %}" class="back-link">← Back to quiz</a>
+
+  <div class="lb-header fade-up">
+    <div class="lb-icon">🏆</div>
+    <div class="lb-title">Leaderboard</div>
+    <div class="lb-sub">{{ quiz.title }}</div>
+  </div>
+
+  {% if best_scores %}
+  {% if best_scores|length >= 3 %}
+  <div class="top3 fade-up" style="animation-delay:0.1s">
+    {% for entry in best_scores|slice:":3" %}
+    <div class="podium {% if forloop.counter == 1 %}first{% elif forloop.counter == 2 %}second{% else %}third{% endif %}">
+      <div class="podium-rank">{% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}</div>
+      <div class="podium-name">{{ entry.user__username }}</div>
+      <div class="podium-pct">{{ entry.best_score }}/{% with total=quiz.question_count %}{{ total }}{% endwith %}</div>
+      <div class="podium-score">{{ entry.attempts }} attempt{{ entry.attempts|pluralize }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="fade-up" style="animation-delay:0.2s">
+    <table class="lb-table">
+      <tr>
+        <th>#</th><th>Player</th><th style="text-align:right">Best Score</th><th style="text-align:right">Attempts</th>
+      </tr>
+    </table>
+    {% for entry in best_scores %}
+    <div class="lb-row {% if entry.user__username == request.user.username %}me{% endif %}">
+      <table style="width:100%;border-collapse:collapse">
+        <tr>
+          <td class="lb-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}" style="width:44px;padding:14px 16px">{{ forloop.counter }}</td>
+          <td style="padding:14px 8px" class="lb-username">
+            {{ entry.user__username }}
+            {% if entry.user__username == request.user.username %}<span style="font-size:11px;color:var(--accent);font-weight:600;margin-left:6px">YOU</span>{% endif %}
+          </td>
+          <td class="lb-pct" style="padding:14px 16px">{{ entry.best_score }}</td>
+          <td class="lb-attempts" style="padding:14px 16px">{{ entry.attempts }}x</td>
+        </tr>
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if user_best %}
+  <div style="text-align:center;margin-top:24px;font-size:13px;color:var(--text2)">
+    Your best: <strong style="color:var(--accent)">{{ user_best.score }}/{{ user_best.total_questions }}</strong>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div style="text-align:center;padding:60px;color:var(--text2)">
+    <div style="font-size:48px;margin-bottom:12px">📭</div>
+    <div style="font-family:var(--display);font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px">No scores yet</div>
+    <div>Be the first to complete this quiz!</div>
+    <a href="{% url 'quiz_start' quiz.id %}" style="margin-top:20px;display:inline-block"><button class="btn btn-primary" style="margin-top:16px">Start Quiz →</button></a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+
